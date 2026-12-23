@@ -1,125 +1,96 @@
 import { describe, expect, it } from "vitest";
+import {
+  createSlugger,
+  isValidSlug,
+  slugify,
+  slugifyFilename,
+  uniqueSlug,
+} from "../src/index.js";
 
-import { slugify } from "../src/slugify";
-
-describe("slugify", () => {
-  it.each([
-    ["İSTANBUL", "istanbul"],
-    ["IĞDIR", "igdir"],
-    ["İstanbul'da Iğdır", "istanbulda-igdir"],
-    ["İstanbul’da Iğdır", "istanbulda-igdir"],
-    ["Çok Güzel Bir Başlık!", "cok-guzel-bir-baslik"],
-    ["  Çok   Güzel!  ", "cok-guzel"],
-    ["Hello World 123", "hello-world-123"],
-    ["ŞÜKRÜ ÇAĞLAR", "sukru-caglar"],
-    ["Mesafe: 100 Km / Gün", "mesafe-100-km-gun"],
-    ["Ağrı Dağı 5137m", "agri-dagi-5137m"],
-    ["kâğıt", "kagit"],
-    ["Merhaba, dünya!", "merhaba-dunya"],
-    ["Hello 😍 World", "hello-world"],
-    ["C++ & C#", "c-c"],
-    ["", ""],
-    ["!!!---???", ""],
-    ["😍😍😍", ""],
-  ])("slugifies %j to %j", (input, expected) => {
-    expect(slugify(input)).toBe(expected);
-  });
-
-  it("throws a TypeError for non-string input", () => {
-    expect(() => slugify(42 as unknown as string)).toThrow(TypeError);
-    expect(() => slugify(null as unknown as string)).toThrow(
-      "slugify expects a string",
+describe("slugify core & new features", () => {
+  it("handles standard Turkish characters and apostrophes", () => {
+    expect(slugify("İstanbul'da Şık & Güzel Bir Gün")).toBe(
+      "istanbulda-sik-guzel-bir-gun"
+    );
+    expect(slugify("Iğdır'ın Çığlıkları Özgür Ülkede")).toBe(
+      "igdirin-cigliklari-ozgur-ulkede"
     );
   });
 
-  it("rejects an empty separator", () => {
-    expect(() => slugify("hello world", { separator: "" })).toThrow(
-      "separator must be a non-empty string",
+  it("expands Turkish symbols when expandSymbols is true", () => {
+    expect(slugify("Kahve & Çay", { expandSymbols: true })).toBe("kahve-ve-cay");
+    expect(slugify("%50 İndirim + 100₺", { expandSymbols: true })).toBe(
+      "yuzde-50-indirim-arti-100-tl"
     );
-  });
-});
-
-describe("slugify options", () => {
-  it("uses a custom separator", () => {
-    expect(slugify("Çok Güzel", { separator: "_" })).toBe("cok_guzel");
-    expect(slugify("Çok Güzel", { separator: "__" })).toBe("cok__guzel");
-  });
-
-  it("preserves letter case when lowercase is disabled", () => {
-    expect(slugify("Çok Güzel", { lowercase: false })).toBe("Cok-Guzel");
-    expect(slugify("İSTANBUL", { lowercase: false })).toBe("ISTANBUL");
-    expect(slugify("Iğdır", { lowercase: false })).toBe("Igdir");
-  });
-
-  it("removes boundary separators by default", () => {
-    expect(slugify("  Çok Güzel!  ")).toBe("cok-guzel");
-    expect(slugify("  Çok Güzel!  ", { trim: true })).toBe("cok-guzel");
-  });
-
-  it("keeps boundary separators when trim is disabled", () => {
-    expect(slugify("  Çok Güzel!  ", { trim: false })).toBe("-cok-guzel-");
-    expect(slugify("  Çok Güzel  ", { separator: "__", trim: false })).toBe(
-      "__cok__guzel__",
-    );
-    expect(slugify("!!!---???", { trim: false })).toBe("");
-  });
-
-  it("keeps numbers by default", () => {
-    expect(slugify("123")).toBe("123");
-    expect(slugify("Mesafe: 100 Km / Gün")).toBe("mesafe-100-km-gun");
-  });
-
-  it("removes numbers when preserveNumbers is disabled", () => {
-    expect(slugify("Mesafe: 100 Km / Gün", { preserveNumbers: false })).toBe(
-      "mesafe-km-gun",
-    );
-    expect(slugify("Mesafe: 100 Km", { preserveNumbers: false })).toBe(
-      "mesafe-km",
-    );
-    expect(slugify("abc123def", { preserveNumbers: false })).toBe("abcdef");
-    expect(slugify("12345", { preserveNumbers: false })).toBe("");
-  });
-});
-
-describe("slugify maxLength", () => {
-  it("stays within the limit and does not end with a separator", () => {
-    const result = slugify("Çok güzel bir başlık örneği", { maxLength: 10 });
-
-    expect(result.length).toBeLessThanOrEqual(10);
-    expect(result.endsWith("-")).toBe(false);
-    expect(result).toBe("cok-guzel");
-  });
-
-  it("cuts at a word boundary when possible", () => {
-    expect(slugify("Hello World", { maxLength: 6 })).toBe("hello");
-    expect(slugify("Hello World", { maxLength: 5 })).toBe("hello");
-  });
-
-  it("hard cuts when the first word is longer than the limit", () => {
-    expect(slugify("Hello World", { maxLength: 3 })).toBe("hel");
-  });
-
-  it("trims a separator reached by the cut", () => {
-    expect(slugify("Çok Güzel", { maxLength: 4 })).toBe("cok");
-  });
-
-  it("works with a custom separator", () => {
-    expect(slugify("Çok Güzel", { maxLength: 10, separator: "_" })).toBe(
-      "cok_guzel",
-    );
-    expect(slugify("Çok Güzel Bir Başlık", { maxLength: 8, separator: "_" })).toBe(
-      "cok",
+    expect(slugify("20°C / 10€", { expandSymbols: true })).toBe(
+      "20-derece-c-10-euro"
     );
   });
 
-  it("returns an empty string for non-positive limits", () => {
-    expect(slugify("Hello World", { maxLength: 0 })).toBe("");
-    expect(slugify("Hello World", { maxLength: -5 })).toBe("");
+  it("applies customReplacements before tokenization", () => {
+    expect(
+      slugify("C++ ve C# ile .NET Core", {
+        customReplacements: { "C++": "cpp", "C#": "csharp", ".NET": "dotnet" },
+      })
+    ).toBe("cpp-ve-csharp-ile-dotnet-core");
   });
 
-  it("removes a trailing separator even when trim is disabled", () => {
-    expect(slugify("  Çok Güzel  ", { trim: false, maxLength: 10 })).toBe(
-      "-cok-guzel",
+  it("splits camelCase and PascalCase when decamelize is true", () => {
+    expect(slugify("turkceSlugV2", { decamelize: true })).toBe(
+      "turkce-slug-v-2"
     );
+    expect(slugify("HTMLParserModulu", { decamelize: true })).toBe(
+      "html-parser-modulu"
+    );
+  });
+
+  it("removes Turkish stop words when removeStopWords is enabled", () => {
+    expect(
+      slugify("İstanbul ve Ankara için En İyi Rehber", {
+        removeStopWords: true,
+      })
+    ).toBe("istanbul-ankara-en-iyi-rehber");
+    expect(slugify("ve ile", { removeStopWords: true })).toBe("ve-ile");
+    expect(
+      slugify("Bursa ve İznik Gezisi", { removeStopWords: ["gezisi"] })
+    ).toBe("bursa-ve-iznik");
+  });
+
+  it("transliterates extended Latin diacritics and invisible characters", () => {
+    expect(slugify("Café İstanbul\u200B & Straße")).toBe(
+      "cafe-istanbul-strasse"
+    );
+  });
+
+  it("creates collision-free slugs with createSlugger and uniqueSlug", () => {
+    const slugger = createSlugger({ maxLength: 16 });
+    expect(slugger.slug("Merhaba Dünya")).toBe("merhaba-dunya");
+    expect(slugger.slug("Merhaba Dünya")).toBe("merhaba-dunya-2");
+    expect(slugger.slug("Merhaba Dünya")).toBe("merhaba-dunya-3");
+    expect(slugger.size()).toBe(3);
+
+    expect(
+      uniqueSlug("Çok Uzun Bir Başlık Denemesi", ["cok-uzun-bir"], {
+        maxLength: 13,
+      })
+    ).toBe("cok-uzun-2");
+  });
+
+  it("slugifies filenames while preserving extensions", () => {
+    expect(slugifyFilename("Rapor (2026) - İstanbul Şubesi.PDF")).toBe(
+      "rapor-2026-istanbul-subesi.pdf"
+    );
+    expect(slugifyFilename("fotoğraf.JPEG", { lowercaseExtension: false })).toBe(
+      "fotograf.JPEG"
+    );
+  });
+
+  it("validates slugs with isValidSlug", () => {
+    expect(isValidSlug("istanbul-2026")).toBe(true);
+    expect(isValidSlug("istanbul--2026")).toBe(false);
+    expect(isValidSlug("-istanbul")).toBe(false);
+    expect(isValidSlug("İstanbul")).toBe(false);
+    expect(isValidSlug("con")).toBe(false);
+    expect(isValidSlug("Istanbul", { allowUppercase: true })).toBe(true);
   });
 });

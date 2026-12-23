@@ -1,11 +1,4 @@
-/**
- * Turkish letters with their ASCII equivalents.
- *
- * The mapping preserves case so slugify can decide later whether to
- * lowercase the result. With the default lowercase option the final
- * output of "Çok" is "cok"; with lowercase disabled it is "Cok".
- */
-export const TURKISH_TO_ASCII: Readonly<Record<string, string>> = {
+export const TURKISH_TO_ASCII: Record<string, string> = {
   "Ç": "C",
   "ç": "c",
   "Ğ": "G",
@@ -28,15 +21,127 @@ export const TURKISH_TO_ASCII: Readonly<Record<string, string>> = {
   "û": "u",
 };
 
-/**
- * Non-ASCII Turkish letters that need transliteration.
- * Plain "I" and "i" are intentionally excluded: they are already
- * ASCII and are handled by the optional lowercase step.
- */
-export const TURKISH_LETTERS = /[ÇçĞğİıÖöŞşÜüÂâÎîÛû]/g;
+export const EXTENDED_LATIN_TO_ASCII: Record<string, string> = {
+  "ß": "ss",
+  "ẞ": "SS",
+  "Æ": "AE",
+  "æ": "ae",
+  "Œ": "OE",
+  "œ": "oe",
+  "Ø": "O",
+  "ø": "o",
+  "Ł": "L",
+  "ł": "l",
+  "Đ": "D",
+  "đ": "d",
+  "Ð": "D",
+  "ð": "d",
+  "Þ": "Th",
+  "þ": "th",
+};
 
-/**
- * Apostrophes join Turkish suffixes to words and should be removed
- * without creating a word boundary: "İstanbul'da" -> "istanbulda".
- */
-export const APOSTROPHES = /['’‘`´]/g;
+export const TURKISH_SYMBOL_MAP: Record<string, string> = {
+  "&": "ve",
+  "%": "yuzde",
+  "+": "arti",
+  "₺": "tl",
+  "$": "dolar",
+  "€": "euro",
+  "£": "sterlin",
+  "°": "derece",
+  "²": "2",
+  "³": "3",
+  "@": "at",
+  "©": "copyright",
+  "®": "registered",
+  "™": "tm",
+};
+
+export const TURKISH_STOP_WORDS: ReadonlySet<string> = new Set([
+  "ama",
+  "ancak",
+  "ben",
+  "bile",
+  "bir",
+  "biz",
+  "bu",
+  "butun",
+  "cok",
+  "da",
+  "daha",
+  "de",
+  "fakat",
+  "gibi",
+  "gore",
+  "hakkinda",
+  "hangi",
+  "hatta",
+  "hem",
+  "her",
+  "icin",
+  "ile",
+  "ise",
+  "kadar",
+  "ki",
+  "kim",
+  "lakin",
+  "mi",
+  "mu",
+  "nasil",
+  "ne",
+  "neden",
+  "niye",
+  "o",
+  "olan",
+  "olarak",
+  "once",
+  "onlar",
+  "orada",
+  "sadece",
+  "sen",
+  "simdi",
+  "siz",
+  "sonra",
+  "su",
+  "tum",
+  "uzere",
+  "uzerine",
+  "ve",
+  "veya",
+  "ya",
+  "yalniz",
+  "yani",
+]);
+
+export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
+  ".",
+  "..",
+  "con",
+  "prn",
+  "aux",
+  "nul",
+  "com1",
+  "com2",
+  "com3",
+  "com4",
+  "com5",
+  "com6",
+  "com7",
+  "com8",
+  "com9",
+  "lpt1",
+  "lpt2",
+  "lpt3",
+  "lpt4",
+  "lpt5",
+  "lpt6",
+  "lpt7",
+  "lpt8",
+  "lpt9",
+]);
+
+export const TURKISH_ALPHABET_ORDER =
+  "abcçdefgğhıijklmnoöprsştuüvyz";
+
+export const APOSTROPHES = /['’`‘ʼ]/g;
+export const INVISIBLE_CHARS = /[\u200B-\u200D\uFEFF\u00AD\u2060]/g;

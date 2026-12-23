@@ -1,21 +1,24 @@
 {
   "name": "turkce-slug",
-  "version": "0.1.0",
-  "description": "Turkish-aware slugify and text transformation utilities.",
+  "version": "0.2.0",
+  "description": "Turkish-aware slugify and text transformation utilities. Zero runtime dependencies, ESM + CJS, TypeScript, CLI included.",
   "type": "module",
+  "license": "MIT",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "bin": {
+    "turkce-slug": "dist/cli.js"
+  },
   "exports": {
     ".": {
-      "import": {
-        "types": "./dist/index.d.ts",
-        "default": "./dist/index.js"
-      },
-      "require": {
-        "types": "./dist/index.d.cts",
-        "default": "./dist/index.cjs"
-      }
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
     }
   },
   "files": [
@@ -23,52 +26,27 @@
     "README.md",
     "LICENSE"
   ],
-  "sideEffects": false,
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
-    "demo": "npm run build && node demo/server.mjs",
-    "build:site": "npm run build && node scripts/build-demo.mjs",
-    "corpus:build": "node scripts/build-corpus.mjs",
-    "corpus:validate": "npm run build && node scripts/validate-corpus.mjs",
-    "corpus": "npm run build && node scripts/build-corpus.mjs && node scripts/validate-corpus.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
-    "prepublishOnly": "npm run typecheck && npm run test && npm run build"
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
   },
   "keywords": [
     "turkish",
     "turkce",
-    "tr-tr",
     "slug",
     "slugify",
     "case",
-    "case-conversion",
     "i18n",
-    "localization",
-    "text-utils",
-    "unicode",
     "url",
     "ascii",
-    "javascript"
+    "seo",
+    "cli"
   ],
-  "author": "Officalbluehair",
-  "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/OfficalBlueHair/turkce-slug.git"
-  },
-  "bugs": {
-    "url": "https://github.com/OfficalBlueHair/turkce-slug/issues"
-  },
-  "homepage": "https://officalbluehair.github.io/turkce-slug/",
-  "engines": {
-    "node": ">=18"
-  },
-  "publishConfig": {
-    "access": "public"
-  },
+  "author": "OfficalBlueHair",
   "devDependencies": {
     "fflate": "^0.8.3",
     "tsup": "^9.0.0",

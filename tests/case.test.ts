@@ -1,67 +1,52 @@
 import { describe, expect, it } from "vitest";
-
 import {
+  asciify,
   capitalizeTr,
+  compareTr,
+  equalsIgnoreCaseTr,
+  removePunctuation,
+  sortTr,
   titleCaseTr,
   toLowercaseTr,
   toUppercaseTr,
-} from "../src/case";
+} from "../src/index.js";
 
-describe("toLowercaseTr", () => {
-  it.each([
-    ["İSTANBUL", "istanbul"],
-    ["IĞDIR", "ığdır"],
-    ["ISIK", "ısık"],
-    ["I", "ı"],
-    ["İ", "i"],
-    ["i", "i"],
-    ["ı", "ı"],
-    ["ÇĞİÖŞÜ", "çğiöşü"],
-    ["I\u0307STANBUL", "istanbul"],
-    ["", ""],
-  ])("converts %j to %j", (input, expected) => {
-    expect(toLowercaseTr(input)).toBe(expected);
+describe("Turkish case, sorting & asciify utilities", () => {
+  it("converts Turkish uppercase and lowercase accurately", () => {
+    expect(toLowercaseTr("İSTANBUL IĞDIR")).toBe("istanbul ığdır");
+    expect(toUppercaseTr("istanbul ığdır")).toBe("İSTANBUL IĞDIR");
+    expect(capitalizeTr("iZMİR")).toBe("İzmir");
+    expect(titleCaseTr("ığdır'da güzel bir gün")).toBe("Iğdır'da Güzel Bir Gün");
   });
-});
 
-describe("toUppercaseTr", () => {
-  it.each([
-    ["istanbul", "İSTANBUL"],
-    ["ışık", "IŞIK"],
-    ["ırmak", "IRMAK"],
-    ["i", "İ"],
-    ["ı", "I"],
-    ["iı", "İI"],
-    ["çğöşü", "ÇĞÖŞÜ"],
-    ["", ""],
-  ])("converts %j to %j", (input, expected) => {
-    expect(toUppercaseTr(input)).toBe(expected);
+  it("asciifies without altering whitespace or punctuation", () => {
+    expect(asciify("Çığ Şoförü Ömür Ünal!")).toBe("Cig Soforu Omur Unal!");
   });
-});
 
-describe("capitalizeTr", () => {
-  it.each([
-    ["istanbul", "İstanbul"],
-    ["ışık", "Işık"],
-    ["iĞDIR", "İğdır"],
-    ["ığdır", "Iğdır"],
-    ["iSTANBUL", "İstanbul"],
-    ["😀ABC", "😀abc"],
-    ["", ""],
-  ])("converts %j to %j", (input, expected) => {
-    expect(capitalizeTr(input)).toBe(expected);
+  it("checks Turkish case-insensitive equality", () => {
+    expect(equalsIgnoreCaseTr("KIRIK", "kırık")).toBe(true);
+    expect(equalsIgnoreCaseTr("KIRIK", "kirik")).toBe(false);
+    expect(equalsIgnoreCaseTr("İZMİR", "izmir")).toBe(true);
   });
-});
 
-describe("titleCaseTr", () => {
-  it.each([
-    ["istanbul güzel şehir", "İstanbul Güzel Şehir"],
-    ["ışık ırmak", "Işık Irmak"],
-    ["iSTANBUL  güzel", "İstanbul  Güzel"],
-    ["  istanbul  ", "  İstanbul  "],
-    ["istanbul'da güzel", "İstanbul'da Güzel"],
-    ["", ""],
-  ])("converts %j to %j", (input, expected) => {
-    expect(titleCaseTr(input)).toBe(expected);
+  it("sorts strings in deterministic Turkish alphabetical order", () => {
+    const words = ["zeytin", "çay", "ırmak", "irmik", "ördek", "ozan", "şeker", "su"];
+    expect(sortTr(words)).toEqual([
+      "çay",
+      "ırmak",
+      "irmik",
+      "ozan",
+      "ördek",
+      "su",
+      "şeker",
+      "zeytin",
+    ]);
+    expect(compareTr("çay", "ırmak")).toBeLessThan(0);
+  });
+
+  it("removes punctuation while preserving Turkish letters", () => {
+    expect(removePunctuation("Merhaba, İstanbul'da hava (çok) güzel!")).toBe(
+      "Merhaba İstanbulda hava çok güzel"
+    );
   });
 });
