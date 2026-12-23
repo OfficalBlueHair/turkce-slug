@@ -360,7 +360,7 @@ Küçük, odaklı değişiklikler ve yeni testler memnuniyetle karşılanır.
 
 ### Lisans
 
-[MIT](https://www.google.com/search?q=.%2FLICENSE) © 2026 Officalbluehair
+[MIT](./LICENSE) © 2026 Officalbluehair
 
 ---
 
