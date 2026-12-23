@@ -6,11 +6,11 @@ Sıfır runtime bağımlılığı · ESM + CommonJS · TypeScript tipleri dahil 
 Turkish-aware slug generation, Turkish casing utilities, and text transformation helpers.
 Zero runtime dependencies · ESM + CommonJS · TypeScript types included · CLI included.
 
-[CI](https://www.google.com/search?q=https%3A%2F%2Fgithub.com%2FOfficalBlueHair%2Fturkce-slug%2Factions%2Fworkflows%2Fci.yml)
-[npm version](https://www.google.com/search?q=https%3A%2F%2Fwww.npmjs.com%2Fpackage%2Fturkce-slug)
-[corpus](https://www.google.com/search?q=reports%2Fcorpus-report.json)
-[license](https://www.google.com/search?q=LICENSE)
-[](https://officalbluehair.github.io/turkce-slug/)
+<a href="https://github.com/OfficalBlueHair/turkce-slug/actions/workflows/ci.yml"><img src="https://github.com/OfficalBlueHair/turkce-slug/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+<a href="https://www.npmjs.com/package/turkce-slug"><img src="https://img.shields.io/npm/v/turkce-slug.svg" alt="npm version"></a>
+<a href="reports/corpus-report.json"><img src="https://img.shields.io/badge/corpus-616.760%20words%2C%200%20errors-success" alt="corpus"></a>
+<a href="LICENSE"><img src="https://img.shields.io/npm/l/turkce-slug.svg" alt="license"></a>
+<a href="https://officalbluehair.github.io/turkce-slug/"><img src="https://img.shields.io/badge/demo-live-d7202b" alt="demo"></a>
 
 **npm:** https://www.npmjs.com/package/turkce-slug/v/0.2.0 ·
 **Canlı demo:** https://officalbluehair.github.io/turkce-slug/ ·
@@ -629,4 +629,4 @@ Small, focused changes and new tests are welcome.
 
 ### License
 
-[MIT](https://www.google.com/search?q=.%2FLICENSE) © 2026 Officalbluehair
+[MIT](./LICENSE) © 2026 Officalbluehair
